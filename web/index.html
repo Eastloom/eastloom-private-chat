@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="东织AI维护的两人浏览器直连文字通讯示例。手工交换连接码、独立核对验证码，无账号与消息服务器。">
+  <title>东织私聊 · 浏览器直连文字通讯</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="masthead">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div><p class="eyebrow">Eastloommind / OPEN SOURCE</p><h1>东织私聊<span class="version">v0.1</span></h1></div>
+      </div>
+      <div class="session-pill" id="state-pill" data-state="idle"><span class="status-dot" aria-hidden="true"></span><span id="state-label">尚未连接</span></div>
+    </header>
+
+    <section class="intro" aria-labelledby="intro-title">
+      <p class="eyebrow">两个人，一条直连通道</p>
+      <h2 id="intro-title">让谈话留在<br class="mobile-break">这一次连接里。</h2>
+      <p class="intro-copy">交换连接码，核对验证码，再开始文字聊天。无需账号，聊天记录只保留在当前页面。</p>
+      <div class="scope-note"><span class="note-icon" aria-hidden="true">i</span><p>首版用于同机或同一局域网。双方各自从 <code>localhost</code> 打开；未配置 STUN/TURN，跨公网不保证连通。</p></div>
+    </section>
+
+    <main class="workspace">
+      <div class="setup-column">
+        <section class="card connection-card" aria-labelledby="connection-title">
+          <div class="section-heading"><span class="step-number">01</span><div><h2 id="connection-title">建立连接</h2><p>连接码只发给这次要聊天的人。</p></div></div>
+          <div class="role-switch" aria-label="选择连接角色">
+            <button type="button" id="role-offer" class="role-button active" aria-pressed="true">我来发起</button>
+            <button type="button" id="role-join" class="role-button" aria-pressed="false">我来加入</button>
+          </div>
+
+          <div id="offer-panel">
+            <p class="flow-hint">先生成连接码给对方，收到回执码后再完成连接。</p>
+            <button type="button" id="create-offer" class="button primary full-width">生成连接码<span aria-hidden="true">↗</span></button>
+            <div class="signal-group">
+              <div class="label-row"><label for="offer-code">发给对方的连接码</label><button type="button" class="copy-button" id="copy-offer" disabled>复制</button></div>
+              <textarea id="offer-code" class="signal-output" rows="3" readonly spellcheck="false" autocomplete="off" placeholder="生成后显示在这里"></textarea>
+            </div>
+            <div class="signal-group">
+              <label for="answer-input">粘贴对方的回执码</label>
+              <textarea id="answer-input" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="等待对方把回执码发回来" disabled></textarea>
+            </div>
+            <button type="button" id="apply-answer" class="button secondary full-width" disabled>完成连接</button>
+          </div>
+
+          <div id="join-panel" hidden>
+            <p class="flow-hint">粘贴对方的连接码，再把生成的回执码发回给对方。</p>
+            <div class="signal-group">
+              <label for="offer-input">粘贴对方的连接码</label>
+              <textarea id="offer-input" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="在这里粘贴完整连接码"></textarea>
+            </div>
+            <button type="button" id="accept-offer" class="button primary full-width">生成回执码<span aria-hidden="true">↗</span></button>
+            <div class="signal-group">
+              <div class="label-row"><label for="answer-code">发回给对方的回执码</label><button type="button" class="copy-button" id="copy-answer" disabled>复制</button></div>
+              <textarea id="answer-code" class="signal-output" rows="3" readonly spellcheck="false" autocomplete="off" placeholder="生成后显示在这里"></textarea>
+            </div>
+          </div>
+          <p class="small-note">连接码包含网络连接信息，不是加密口令。对端仍可能看到你的网络信息；请勿公开发布或放入网址，断开后重新生成。</p>
+        </section>
+
+        <section class="card verify-card" aria-labelledby="verify-title">
+          <div class="section-heading"><span class="step-number">02</span><div><h2 id="verify-title">核对同一个验证码</h2><p>连接成功后，再确认是要联系的人。</p></div></div>
+          <output id="verification-code" class="verification-code" aria-label="会话验证码">等待连接</output>
+          <p class="verification-help">请当面或通过电话等独立渠道，逐组核对双方验证码。相同才勾选；不相同请断开。</p>
+          <label class="verify-control" for="verify-peer"><input type="checkbox" id="verify-peer" disabled><span>我已与对方逐组核对，验证码一致</span></label>
+          <p class="small-note">未核对时，本页不能发送或显示收到的消息。双方都要完成核对；之前被丢弃的消息不会补发。</p>
+        </section>
+      </div>
+
+      <section class="card chat-card" aria-labelledby="chat-title">
+        <div class="chat-header"><div class="section-heading"><span class="step-number">03</span><div><h2 id="chat-title">这次谈话</h2><p id="chat-subtitle">核对完成后，发送区会解锁。</p></div></div><span class="text-badge">TEXT ONLY</span></div>
+        <div class="chat-scroll" id="chat-scroll">
+          <div class="empty-chat" id="empty-chat"><div class="empty-symbol" aria-hidden="true"><span></span><span></span></div><h3>等待一句问候</h3><p>消息不上传至应用消息服务器。<br>当前窗口最多显示 200 条。</p></div>
+          <ol id="messages" class="messages" role="log" aria-label="本次聊天记录" aria-live="polite" aria-relevant="additions"></ol>
+        </div>
+        <form id="message-form" class="composer" autocomplete="off">
+          <label for="message-input" class="composer-label">发送文字</label>
+          <textarea id="message-input" rows="3" maxlength="8192" placeholder="先建立连接并核对验证码" spellcheck="false" disabled></textarea>
+          <div class="composer-bottom"><span id="byte-count" class="byte-count">0 / 8192 字节</span><button type="submit" id="send-message" class="button primary send-button" disabled>发送<span aria-hidden="true">↑</span></button></div>
+          <p class="small-note delivery-note">“已提交通道”不表示对方已收到或已读。</p>
+        </form>
+      </section>
+    </main>
+
+    <section class="session-bar" aria-label="当前会话操作">
+      <p id="status-detail" class="status-detail" role="status" aria-live="polite">请选择发起或加入。无需麦克风、摄像头权限。</p>
+      <button type="button" id="disconnect" class="disconnect-button">断开并清空本页</button>
+    </section>
+    <p id="feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+
+    <footer class="footer">
+      <div><p class="footer-brand">东织AI（Eastloommind，广州东织彤雅网络科技有限责任公司）</p><p>原生浏览器通讯 · MIT 开源示例</p></div>
+      <p>使用浏览器 WebRTC 加密传输，未经过独立安全审计。清空本页不能擦除剪贴板、对方留存或系统副本。代码由 AI 辅助生成，已测范围见项目复现说明。</p>
+    </footer>
+    <noscript><p class="noscript-note">此工具需要启用 JavaScript，以及支持 WebRTC 的浏览器。</p></noscript>
+  </div>
+</body>
+</html>
