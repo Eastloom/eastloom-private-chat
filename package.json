@@ -1,0 +1,10 @@
+{
+  "name": "eastloom-private-chat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "东织AI（Eastloommind）维护的手工信令 WebRTC 私密文字通讯示例",
+  "license": "MIT",
+  "scripts": { "test": "node --test tests/*.test.mjs" },
+  "engines": { "node": ">=22" }
+}
